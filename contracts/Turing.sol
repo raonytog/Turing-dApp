@@ -7,6 +7,10 @@ contract Turing is ERC20 {
     address public owner;
     bool public voting = true;
 
+    uint256 public constant MIN_VOTE = 0.1 ether;
+    uint256 public constant MAX_VOTE = 2 ether;
+    uint256 public constant VOTE_REWARD = 0.1 ether;
+
     mapping(string => address) public users;
     mapping(address => string) public codinomeOf;
     mapping(string => uint) public userVotedNtimes;
@@ -35,11 +39,6 @@ contract Turing is ERC20 {
         codinomeOf[addr] = codinome;
     }
 
-    // qtde em Turings inteiros; converte para a menor unidade (18 casas)
-    function _mintTuring(address to, uint qtde) internal {
-        _mint(to, qtde * 10 ** decimals());
-    }
-
     function updateUser(string memory codinome, address user_addr) public permisionManager {
         require(bytes(codinome).length > 0, "Codinome should not be empty");
         _setUser(codinome, user_addr);
@@ -51,26 +50,22 @@ contract Turing is ERC20 {
     function issueToken(string memory codinome, uint qtde_de_Turings) public permisionManager {
         require(users[codinome] != address(0), "Codinome not authorized");
         require(qtde_de_Turings > 0, "Quantity should be bigger than 0");
-        _mintTuring(users[codinome], qtde_de_Turings);
+        _mint(users[codinome], qtde_de_Turings * 10 ** decimals());
     }
 
-    function vote(string memory codinome, uint qtde_de_Turings) public {
+    function vote(string memory codinome, uint256 qtde_de_Turings) public {
         require(voting, "Voting should be active");
         string memory voter = codinomeOf[msg.sender];
         require(bytes(voter).length > 0, "Caller is not authorized");
         require(users[codinome] != address(0), "Target codinome does not exist");
         require(users[codinome] != msg.sender, "You can not vote for yourself");
-        require(qtde_de_Turings > 0 && qtde_de_Turings <= 2, "Quantity must be 1 or 2");
+        require(qtde_de_Turings >= MIN_VOTE && qtde_de_Turings <= MAX_VOTE, "Quantity must be between 0.1 and 2 tokens");
         require(!hasVote[voter][codinome], "Already voted for this codinome");
 
         hasVote[voter][codinome] = true;
         userVotedNtimes[voter] += 1;
 
-        _mintTuring(users[codinome], qtde_de_Turings);
-        if (userVotedNtimes[voter] % 10 == 0) _mintTuring(msg.sender, 1);
-    }
-
-    function decimals() public pure override returns (uint8) {
-        return 0;
+        _mint(users[codinome], qtde_de_Turings);
+        _mint(msg.sender, VOTE_REWARD);
     }
 }

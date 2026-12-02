@@ -9,7 +9,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/ethers@5.7.2/dist/ethers.umd.min.js" type="application/javascript"></script>
     <style>
-
         * { box-sizing: border-box; }
         body { margin: 0; line-height: 1.4; }
         .wrap { max-width: 1040px; margin: 0 auto; padding: 36px 20px 120px; position: relative; }
@@ -234,11 +233,8 @@
                 <label for="voteCandidate">Aluno</label>
                 <select id="voteCandidate"></select>
 
-                <label for="voteAmount">Turings (1 ou 2)</label>
-                <select id="voteAmount">
-                    <option value="1">1 Turing</option>
-                    <option value="2">2 Turings</option>
-                </select>
+                <label for="voteAmount">Turings (de 0.1 até 2)</label>
+                <input type="number" id="voteAmount" min="0.1" max="2" step="0.1" value="1">
 
                 <button id="btnVote" onclick="handleVote()" disabled>Enviar voto</button>
                 <p id="voteHint" class="hint"></p>
@@ -564,9 +560,9 @@
             $("roleDisplay").textContent = isAdmin ? "Superusuário" : (isUser ? "Aluno" : "Sem permissão");
             $("statusDisplay").textContent = voting ? "Ativa" : "Pausada";
             $("statusDisplay").className = "value status " + (voting ? "on" : "off");
-            $("balanceDisplay").textContent = ethers.utils.formatUnits(balance, decimals);
+            $("balanceDisplay").textContent = parseFloat(ethers.utils.formatUnits(balance, decimals)).toString();
             $("votesDisplay").textContent = isUser
-                ? `${votes} dado(s) · bônus em ${10 - (votes % 10)}`
+                ? `${votes} dado(s) · +0.1 TUR por voto`
                 : "-";
             $("adminPanel").style.display = isAdmin ? "block" : "none";
             // Owner não vota: sem registro no construtor, ele só vê o painel admin
@@ -604,7 +600,7 @@
                     <td class="name">${esc(r.codinome)}</td>
                     <td class="score">
                         <div class="bar"><span style="width:${max > 0 ? (val(r.balance) / max) * 100 : 0}%"></span></div>
-                        <span class="num">${ethers.utils.formatUnits(r.balance, decimals)} TUR</span>
+                        <span class="num">${val(r.balance)} TUR</span>
                     </td>
                 </tr>
             `).join("") : '<tr><td colspan="3" class="empty">Nenhum aluno cadastrado.</td></tr>';
@@ -642,18 +638,30 @@
     async function handleVote() {
         if (!contract) return;
         const cand = $("voteCandidate").value;
-        const amount = parseInt($("voteAmount").value, 10);
+        const rawVal = $("voteAmount").value.trim().replace(",", ".");
+        const amount = Number(rawVal);
+
         if (!cand) return setMsg("Escolha um aluno.", "err");
         if (cand === PROFESSORA) {
             return setMsg("A professora não pode receber votos.", "err");
         }
-        if (!(amount >= 1 && amount <= 2)) return setMsg("Informe 1 ou 2 Turings.", "err");
+        if (!rawVal || isNaN(amount) || amount < 0.1 || amount > 2) {
+            return setMsg("Informe um valor entre 0.1 e 2 Turings.", "err");
+        }
+
+        let amountInUnits;
+        try {
+            amountInUnits = ethers.utils.parseUnits(rawVal, decimals);
+        } catch (e) {
+            return setMsg("Quantidade inválida.", "err");
+        }
+
         try { // confere o estado atual, sem esperar o próximo polling
             if (!(await contract.voting())) return setMsg("A votação está pausada.", "err");
         } catch (err) {
             return setMsg(errMsg(err), "err");
         }
-        sendTx(() => contract.vote(cand, amount), "Voto registrado!");
+        sendTx(() => contract.vote(cand, amountInUnits), "Voto registrado!");
     }
 
     function handleIssue() {
