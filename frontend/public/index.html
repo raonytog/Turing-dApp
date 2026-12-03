@@ -6,7 +6,7 @@
     <title>dApp Turing · Minecraft</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/ethers@5.7.2/dist/ethers.umd.min.js" type="application/javascript"></script>
     <style>
         :root {
@@ -35,8 +35,8 @@
         body {
             margin: 0;
             min-height: 100vh;
-            font-family: "Pixelify Sans", "Courier New", monospace;
-            font-size: 18px;
+            font-family: "Chakra Petch", "Courier New", monospace;
+            font-size: 17px;
             line-height: 1.45;
             color: #fff;
             background-color: #3d2a19;
@@ -1026,9 +1026,9 @@
                 ? "Seu endereço não está autorizado a votar."
                 : (!voting ? "A votação está pausada." : "");
 
-            // Professora e owner nunca aparecem como destino de voto/emissão nem no ranking
+            // Professora não aparece como destino de voto/emissão nem no ranking (owner aparece se for aluno)
             const students = rows.filter((r) =>
-                r.known && r.codinome !== PROFESSORA && r.addr.toLowerCase() !== owner.toLowerCase());
+                r.known && r.codinome !== PROFESSORA);
 
             setOptions($("voteCandidate"), students
                 .filter((r) => r.codinome !== myName)
