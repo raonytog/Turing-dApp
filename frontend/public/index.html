@@ -279,17 +279,18 @@
     </div>
 
     <footer class="chainbar">
-        <span>⛓ Blockchain local (Hardhat)</span>
-        <span>Chain ID <b>31337</b></span>
+        <span>⛓ Rede Ethereum Sepolia</span>
+        <span>Chain ID <b>11155111</b></span>
         <span>Último bloco <b id="blockNum">-</b></span>
+        <span>Contrato <a id="contractLink" href="#" target="_blank" rel="noopener noreferrer" style="color:#55ffff;">-</a></span>
     </footer>
 
 </div>
 
 <script>
-    // Endereço impresso pelo deploy (npx hardhat run scripts/deploy.js --network localhost)
-    const CONTRACT_ADDRESS = "0x5fbdb2315678afecb367f032d93f642f64180aa3";
-    const CHAIN_ID = 31337;
+    // Endereço impresso pelo deploy (npx hardhat run scripts/deploy.js --network sepolia)
+    const CONTRACT_ADDRESS = "0xC134e2E52Ef833bEEd907D8c64177c556474E4C6";
+    const CHAIN_ID = 11155111; // Sepolia Testnet
     const PROFESSORA = "roberta"; // codinome da professora no mapping `users`
 
     // O contrato não permite listar o mapping `users`, então os codinomes ficam aqui.
@@ -409,15 +410,16 @@
                         method: "wallet_addEthereumChain",
                         params: [{
                             chainId: hex,
-                            chainName: "Hardhat Localhost",
-                            rpcUrls: ["http://127.0.0.1:8545"],
-                            nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }
+                            chainName: "Sepolia",
+                            rpcUrls: ["https://ethereum-sepolia-rpc.publicnode.com"],
+                            nativeCurrency: { name: "SepoliaETH", symbol: "ETH", decimals: 18 },
+                            blockExplorerUrls: ["https://sepolia.etherscan.io"]
                         }]
                     });
                     return true;
                 } catch (e2) { /* usuária recusou ou falhou */ }
             }
-            setMsg("Conecte a carteira à rede Hardhat Localhost (chainId 31337, RPC http://127.0.0.1:8545).", "err");
+            setMsg("Conecte a carteira à rede Sepolia (chainId 11155111).", "err");
             return false;
         }
     }
@@ -474,9 +476,9 @@
         // Eventos: todo mint/transfer (vote, issueToken, bônus) atualiza o ranking na hora
         contract.on("Transfer", () => updateUI());
 
-        // Polling de fallback (status da votação, updateUser etc.)
+        // Polling de fallback (status da votação, updateUser etc.) — 12s (tempo de bloco da Sepolia)
         clearInterval(pollId);
-        pollId = setInterval(updateUI, 3000);
+        pollId = setInterval(updateUI, 12000);
     }
 
     function resetUI() {
@@ -688,7 +690,15 @@
         sendTx(() => contract.updateUser(name, addr), "Usuário atualizado!");
     }
 
-    window.onload = () => applyButtons();
+    window.onload = () => {
+        applyButtons();
+        const link = $("contractLink");
+        if (link && ethers.utils.isAddress(CONTRACT_ADDRESS)) {
+            link.href = `https://sepolia.etherscan.io/address/${CONTRACT_ADDRESS}`;
+            link.textContent = `${CONTRACT_ADDRESS.slice(0, 6)}...${CONTRACT_ADDRESS.slice(-4)}`;
+            link.title = CONTRACT_ADDRESS;
+        }
+    };
 </script>
 </body>
 </html>

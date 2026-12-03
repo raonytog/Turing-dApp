@@ -51,6 +51,20 @@ function saveFrontendFiles(token) {
     path.join(contractsDir, "Token.json"),
     JSON.stringify(TokenArtifact, null, 2)
   );
+
+  // Atualiza automaticamente o CONTRACT_ADDRESS no frontend/public/index.html
+  const indexPath = path.join(__dirname, "..", "frontend", "public", "index.html");
+  if (fs.existsSync(indexPath)) {
+    const html = fs.readFileSync(indexPath, "utf8");
+    const updated = html.replace(
+      /const CONTRACT_ADDRESS = "[^"]*";/,
+      `const CONTRACT_ADDRESS = "${token.address}";`
+    );
+    if (updated !== html) {
+      fs.writeFileSync(indexPath, updated, "utf8");
+      console.log("Updated CONTRACT_ADDRESS in frontend/public/index.html");
+    }
+  }
 }
 
 main()
