@@ -741,13 +741,25 @@
 
 <script>
     // Endereço impresso pelo deploy (npx hardhat run scripts/deploy.js --network sepolia)
-    const CONTRACT_ADDRESS = "0xC134e2E52Ef833bEEd907D8c64177c556474E4C6";
+    const CONTRACT_ADDRESS = "0x74760b6b03E37cf626ADe7c9006E8C637DE0366D";
     const CHAIN_ID = 11155111; // Sepolia Testnet
     const PROFESSORA = "roberta"; // codinome da professora no mapping `users`
 
     // O contrato não permite listar o mapping `users`, então os codinomes ficam aqui.
     // Os endereços são lidos do contrato (users(codinome)).
-    const CODINOMES = ["roberta", "nome1", "nome2", "nome3", "nome4", "nome5"];
+    const CODINOMES = [
+        "roberta",
+        "paulosergio", "rodolfocontracts", "phquedevez", "jvsoares",
+        "conradosantos", "ray", "gabrielzuany", "gnoliveira",
+        "rcarvalho", "milena", "thaisbrandao", "marinabragatto",
+        "aarodrigues", "vspassamani", "ansouza", "rsaltoe",
+        "alinemanhaes", "malu", "barbara", "raphael",
+        "joaoloss", "arthurtosi", "mzmurad", "dosbrocco",
+        "aquario", "gabrielsenadc", "yurimutz", "rafaelmatos",
+        "ngfreitas", "ricardomodenese", "kaioporemlevanto", "emperim",
+        "pars", "gbsarti", "jcquadros", "aurea",
+        "phbravim", "arthurmaciel"
+    ];
 
     const CONTRACT_ABI = [
         "function owner() view returns (address)",

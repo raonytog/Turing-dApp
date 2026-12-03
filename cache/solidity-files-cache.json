@@ -2,8 +2,8 @@
   "_format": "hh-sol-cache-2",
   "files": {
     "/home/withoutray/github/Turing-dApp/contracts/Turing.sol": {
-      "lastModificationDate": 1796172004913,
-      "contentHash": "5d156a9b5a5ffbe73c0bf88f51383b4c",
+      "lastModificationDate": 1796309981370,
+      "contentHash": "c292f9240c7355b603726e39e5fd885c",
       "sourceName": "contracts/Turing.sol",
       "solcConfig": {
         "version": "0.8.17",
