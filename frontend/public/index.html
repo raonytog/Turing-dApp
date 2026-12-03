@@ -718,7 +718,7 @@
                 <section>
                     <h3>Atualizar usuário</h3>
                     <label for="updName">Codinome</label>
-                    <input type="text" id="updName" placeholder="ex.: nome1">
+                    <input type="text" id="updName" placeholder="ex.: paulosergio">
 
                     <label for="updAddr">Novo endereço</label>
                     <input type="text" id="updAddr" placeholder="0x...">
@@ -745,22 +745,6 @@
     const CHAIN_ID = 11155111; // Sepolia Testnet
     const PROFESSORA = "roberta"; // codinome da professora no mapping `users`
 
-    // O contrato não permite listar o mapping `users`, então os codinomes ficam aqui.
-    // Os endereços são lidos do contrato (users(codinome)).
-    const CODINOMES = [
-        "roberta",
-        "paulosergio", "rodolfocontracts", "phquedevez", "jvsoares",
-        "conradosantos", "ray", "gabrielzuany", "gnoliveira",
-        "rcarvalho", "milena", "thaisbrandao", "marinabragatto",
-        "aarodrigues", "vspassamani", "ansouza", "rsaltoe",
-        "alinemanhaes", "malu", "barbara", "raphael",
-        "joaoloss", "arthurtosi", "mzmurad", "dosbrocco",
-        "aquario", "gabrielsenadc", "yurimutz", "rafaelmatos",
-        "ngfreitas", "ricardomodenese", "kaioporemlevanto", "emperim",
-        "pars", "gbsarti", "jcquadros", "aurea",
-        "phbravim", "arthurmaciel"
-    ];
-
     const CONTRACT_ABI = [
         "function owner() view returns (address)",
         "function voting() view returns (bool)",
@@ -768,6 +752,7 @@
         "function balanceOf(address) view returns (uint256)",
         "function users(string) view returns (address)",
         "function codinomeOf(address) view returns (string)",
+        "function getCodinomes() view returns (string[])",
         "function userVotedNtimes(string) view returns (uint256)",
         "function hasVote(string, string) view returns (bool)",
         "function vote(string codinome, uint256 qtde_de_Turings)",
@@ -985,12 +970,13 @@
         if (!contract || refreshing) return;
         refreshing = true;
         try {
-            const [owner, professora, myName, voting, balance] = await Promise.all([
+            const [owner, professora, myName, voting, balance, codinomes] = await Promise.all([
                 contract.owner(),
                 contract.users(PROFESSORA),
                 contract.codinomeOf(account),
                 contract.voting(),
-                contract.balanceOf(account)
+                contract.balanceOf(account),
+                contract.getCodinomes()
             ]);
 
             const me = account.toLowerCase();
@@ -998,7 +984,7 @@
             const isUser = myName !== "";
             const votes = isUser ? (await contract.userVotedNtimes(myName)).toNumber() : 0;
 
-            const rows = await Promise.all(CODINOMES.map(async (c) => {
+            const rows = await Promise.all(codinomes.map(async (c) => {
                 const addr = await contract.users(c);
                 const known = addr !== ethers.constants.AddressZero;
                 return {
@@ -1150,7 +1136,6 @@
         const addr = $("updAddr").value.trim();
         if (!name) return setMsg("O codinome não pode ser vazio.", "err");
         if (!ethers.utils.isAddress(addr)) return setMsg("Endereço inválido.", "err");
-        if (!CODINOMES.includes(name)) CODINOMES.push(name); // passa a aparecer nas listas
         sendTx(() => contract.updateUser(name, addr), "Usuário atualizado!");
     }
 

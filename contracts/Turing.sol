@@ -16,6 +16,9 @@ contract Turing is ERC20 {
     mapping(string => uint) public userVotedNtimes;
     mapping(string => mapping(string => bool)) public hasVote;
 
+    string[] private _codinomes;
+    mapping(string => bool) private _codinomeRegistered;
+
     constructor() ERC20("Turing", "TUR") {
         owner = msg.sender;
         
@@ -65,9 +68,17 @@ contract Turing is ERC20 {
         _;
     }
 
+    function getCodinomes() external view returns (string[] memory) {
+        return _codinomes;
+    }
+
     function _setUser(string memory codinome, address addr) internal {
         address old = users[codinome];
         if (old != address(0)) delete codinomeOf[old];
+        if (!_codinomeRegistered[codinome]) {
+            _codinomeRegistered[codinome] = true;
+            _codinomes.push(codinome);
+        }
         users[codinome] = addr;
         codinomeOf[addr] = codinome;
     }
